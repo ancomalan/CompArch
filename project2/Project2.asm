@@ -13,10 +13,10 @@ main:
 	addi    $a1,            $zero,  16                                             # Elements in each sequence; keep at 16.
 	addi    $a2,            $zero,  1                                              # Index increase: 1 or 4.
 	addi    $a3,            $zero,  1                                              # Read the sequence once or twice: 1 or 2.
-	move    $v0,            $zero
+	move    $v0,            $zero                                                  # total sum
 	move    $v1,            $zero
 	move    $t0,            $zero                                                  # Completed repetitions.
-	addi    $t1,            $zero,  0                                              # TODO: replace to set $t1 = 4 * $a2.
+	sll     $t1,            $a2,    2                                              # TODO: replace to set $t1 = 4 * $a2. (byte offset the index)
 repeat_loop:
 	beq     $t0,            $a3,    done
 	move    $t2,            $a0                                                    # Restart at array[0].
@@ -24,11 +24,11 @@ repeat_loop:
 element_loop:
 	lw      $t4,            0($t2)
 	addu    $v0,            $v0,    $t4
-	addiu   $v1,            $v1,    1
-	addu    $t2,            $t2,    $t1
+	addiu   $v1,            $v1,    1                                              # increment array-load count
+	addu    $t2,            $t2,    $t1                                            # update array index (add to base address)
 	addiu   $t3,            $t3,    1
-	bne     $t3,            $a1,    element_loop
-	addiu   $t0,            $t0,    1
+	bne     $t3,            $a1,    element_loop                                   # loop through all 16 elements
+	addiu   $t0,            $t0,    1                                              # increment completed repetitions
 	j       repeat_loop
 done:
 	move    $s3,            $v0                                                    # Total sum.
